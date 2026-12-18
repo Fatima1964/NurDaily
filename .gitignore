@@ -1,0 +1,13 @@
+# Generated build, hosting configuration, and local development files
+/dist/
+/.openai/
+/.wrangler/
+/node_modules/
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+__pycache__/
+*.pyc
+.DS_Store
