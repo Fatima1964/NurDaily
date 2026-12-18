@@ -102,9 +102,90 @@ function chartDay(k){
 }
 function weeklyChart(){let dates=Array.from({length:7},(_,i)=>addDays(localDate(),i-6));let values=dates.map(k=>timeOn(k));let max=Math.max(p.config.minutes,...values,10);return '<div class="chart">'+dates.map((k,i)=>'<div class="bar-col"><strong>'+values[i]+'</strong><div class="bar" style="height:'+Math.max(3,values[i]/max*100)+'px"></div>'+chartDay(k)+'</div>').join('')+'</div>'}
 function statCards(){return '<div class="stats"><div class="stat"><span class="val">'+doneCount()+'</span><span class="label">'+t('Lessons mastered','دروس متقنة')+'</span></div><div class="stat"><span class="val">'+streak()+'</span><span class="label">'+t('Day streak','أيام متتالية')+'</span></div><div class="stat"><span class="val">'+totalMinutes()+'</span><span class="label">'+t('Minutes logged','دقائق مسجّلة')+'</span></div></div>'}
-function dashboard(){let v=currentVerse(),s=planStats(),pct=s.total?Math.round(s.done/s.total*100):0,sequence=learningMonth(),lesson=sequence.find(x=>!finished(x))||sequence[0],count=sequence.filter(finished).length;return '<div class="dashboard-grid"><div class="main-col"><section class="hero"><div class="eyebrow">'+t('Your time. Your learning.','وقتك، تعلمك')+'</div><h1>'+t('Assalamu alaykum','السلام عليكم')+(p.config.name?', '+esc(p.config.name):'')+'</h1><p>'+t('Make space for the Quran, knowledge, and reflection. Every small step matters.','خصص وقتاً للقرآن والعلم والتدبر. كل خطوة صغيرة مهمة.')+'</p>'+btn(p.config.custom?t('Start next session','ابدأ الجلسة التالية'):t('Personalize my routine','خصص روتيني'),p.config.custom?'smart-start':'configure','btn gold hero-action','')+'</section>'+dailyLaunch()+'<section class="card">'+sectionTitle(t('Today’s timetable','جدول اليوم'),btn(t('Edit timetable','عدّل الجدول'),'go','btn ghost','data-page="planner"'))+'<div id="attention" aria-live="polite">'+nudgeCard()+'</div>'+nextBox()+sessionsHTML(localDate())+'<div class="split space-top"><span class="small">'+(p.config.custom?t('Built around your available time','مبني وفق أوقات فراغك'):t('Starter timetable · make it yours','جدول مبدئي · خصصه لك'))+'</span>'+btn(t('Adapt to now','كيّف مع الوقت الحالي'),'replan','btn sm secondary','data-day="'+localDate()+'"')+'</div></section><section>'+sectionTitle(t('Choose your moment','اختر لحظتك'))+'<div class="bento">'+[['quran','▤','Read Quran','اقرأ القرآن','Verse-by-verse study','دراسة الآيات'],['listen','♫','Listen','استمع','Quran & stories','القرآن والقصص'],['journal','✎','Reflect','تدبر','Your private journal','دفترك الخاص']].map(x=>'<button class="quick-card" data-action="go" data-page="'+x[0]+'"><span class="symbol">'+x[1]+'</span><b>'+t(x[2],x[3])+'</b><small>'+t(x[4],x[5])+'</small></button>').join('')+'</div></section><section class="card">'+sectionTitle(t('Your 30-day path','مسارك في ٣٠ يوماً'),btn(t('View all','عرض الكل'),'go','btn ghost','data-page="learn"'))+'<div class="list-item"><div class="audio-art gold" style="font-family:Georgia">ن</div><div class="detail" style="flex:1"><strong>'+esc(loc(lesson.title))+'</strong><p class="desc">'+esc(loc(lesson.description||lesson.prompt))+'</p><p class="source-ref">'+(lesson.minutes||3)+' '+t('min','د')+' · '+esc(loc(lesson.topic))+'</p></div>'+btn(lesson.pages?t('Study','ادرس'):t('Practise','طبّق'),'path-step','btn sm',attr('ix',sequence.indexOf(lesson)))+'</div><div class="split space-top"><div class="progressbar"><span style="width:'+count/sequence.length*100+'%"></span></div><span class="small">'+count+'/'+sequence.length+'</span></div></section></div><div class="right-col"><section class="card verse-card"><div class="eyebrow">'+t('Ayah of the day','آية اليوم')+'</div><h2>'+esc(loc(v.theme))+'</h2><p class="arabic" lang="ar">'+esc(v.arabic)+'</p><p class="verse-meaning">'+esc(loc(v.meaning))+'</p><p class="small">'+t('Reflection prompt','سؤال للتأمل')+'</p><p class="prompt">'+esc(loc(v.prompt))+'</p><div class="verse-source">'+(v.excerpt?t('Verse excerpt','جزء من آية')+' · ':'')+t('Quran','القرآن')+' '+v.ref+' · <a href="https://quran.com/'+v.ref+'" target="_blank" rel="noopener">'+t('Read source','المصدر')+'</a></div>'+btn(t('Read in context','اقرأ في السياق'),'verse-jump','btn secondary','data-ref="'+v.ref+'"')+' '+btn(t('Reflect','خصص وقتاً للتدبر'),'daily-reflection','btn')+'</section><section class="card">'+sectionTitle(t('Today’s progress','تقدم اليوم'))+'<div class="progress-ring-wrap"><div class="ring" style="--p:'+pct+'"><div>'+pct+'%</div></div><div><strong>'+s.done+' '+t('of','من')+' '+s.total+' '+t('sessions','جلسات')+'</strong><p class="subtle">'+timeOn(localDate())+' / '+s.goal+' '+t('minutes logged','دقائق مسجّلة')+'</p></div></div><div class="subtle-divider"></div>'+statCards()+'</section><section class="card">'+sectionTitle(t('A gentle nudge','تذكير لطيف'))+'<p class="muted">'+t('If today gets busy, shift your learning to a free moment. You are always welcome to begin again.','إذا ازدحم يومك، انقل تعلمك إلى وقت فراغ. الباب مفتوح دائماً للبدء من جديد.')+'</p><div class="space-top">'+btn(p.config.reminders?t('Reminder settings','إعدادات التذكير'):t('Turn on reminders','فعّل التذكير'),'reminder-settings','btn full secondary')+'</div></section><section class="card">'+sectionTitle(t('Your week','أسبوعك'))+weeklyChart()+'</section></div></div>'}
+function dashboard(){
+ const v=currentVerse(),s=planStats(),pct=s.total?Math.round(s.done/s.total*100):0;
+ const sequence=learningMonth(),lesson=sequence.find(x=>!finished(x))||sequence[0],count=sequence.filter(finished).length;
+ const personalized=p.config.custom;
+ const name=p.config.name?`<bdi>${esc(p.config.name)}</bdi>`:'';
+ const action=personalized?t('Start next session','ابدأ الجلسة التالية'):t('Personalize my routine','خصّص روتيني');
+ const ref=`<bdi dir="ltr">${esc(v.ref)}</bdi>`;
+ const source=`${v.excerpt?t('Verse excerpt','جزء من آية')+' · ':''}${esc(titleSurah(Number(v.ref.split(':')[0])))} ${ref}`;
+ return `<div class="dashboard-grid">
+  <section class="hero">
+   <div class="invocation"><span lang="ar" dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span></div>
+   <h1>${t('Assalamu alaykum','السلام عليكم')}${name?t(', ','، ')+name:''}</h1>
+   <p>${t('A little time each day to read, listen and reflect.','لحظات يومية للقراءة والاستماع والتدبّر.')}</p>
+   ${btn(navArt(personalized?'play':'settings')+action,personalized?'smart-start':'configure','btn gold hero-action')}
+  </section>
+  ${dailyLaunch()}
+  <div class="main-col">
+   <section class="card day-plan">
+    ${sectionTitle(t('Today’s timetable','جدول اليوم'),btn(navArt('edit')+t('Edit timetable','عدّل الجدول'),'go','btn ghost edit-plan',attr('page','planner')))}
+    <div id="attention" aria-live="polite">${nudgeCard()}</div>
+    ${nextBox()}${sessionsHTML(localDate())}
+    <div class="plan-foot"><span class="small">${p.config.custom?t('Based on your availability','وفق أوقات فراغك'):t('Starter timetable','جدول مبدئي')}</span>${btn(navArt('refresh')+t('Adapt to now','كيّف الجدول الآن'),'replan','btn sm secondary',attr('day',localDate()))}</div>
+   </section>
+   <section class="card next-lesson">
+    ${sectionTitle(t('Your 30-day path','مسارك في ٣٠ يوماً'),btn(t('View all','عرض الكل'),'go','btn ghost',attr('page','learn')))}
+    <div class="lesson-preview"><span class="lesson-badge">${navArt('learn')}</span><div class="detail">
+     <strong>${esc(loc(lesson.title))}</strong><p class="desc">${esc(loc(lesson.description||lesson.prompt))}</p>
+     <p class="source-ref">${lesson.minutes||3} ${t('min','د')} · ${esc(loc(lesson.topic))}</p></div>
+     ${btn(lesson.pages?t('Study','ادرس'):t('Practise','طبّق'),'path-step','btn sm',attr('ix',sequence.indexOf(lesson)))}
+    </div>
+    <div class="split space-top"><div class="progressbar"><span style="width:${count/sequence.length*100}%"></span></div><bdi dir="ltr" class="small">${count} / ${sequence.length}</bdi></div>
+   </section>
+   <section class="card journal-link">
+    <div>${navArt('journal')}<h2>${t('Reflection journal','دفتر التدبّر')}</h2></div>
+    <p>${t('Which thought from today’s reading would you like to remember?','أيّ فكرة من قراءة اليوم تودّ أن تتذكّرها؟')}</p>
+    ${btn(t('Open journal','افتح الدفتر'),'go','btn secondary',attr('page','journal'))}
+   </section>
+   <section class="card daily-reminders">
+    ${sectionTitle(t('A gentle nudge','تذكير لطيف'))}
+    <p class="muted">${t('If today gets busy, move a session to a quieter moment.','إذا ازدحم يومك، اختر لجلسة التعلّم وقتاً أكثر هدوءاً.')}</p>
+    ${btn(p.config.reminders?t('Reminder settings','إعدادات التذكير'):t('Turn on reminders','فعّل التذكير'),'reminder-settings','btn secondary')}
+   </section>
+  </div>
+  <div class="right-col">
+   <section class="card verse-card">
+    <h2>${t('Ayah of the day','آية اليوم')}</h2>
+    <p class="arabic" dir="rtl" lang="ar">${esc(v.arabic)}</p>
+    <p class="verse-meaning">${esc(loc(v.meaning))}</p>
+    <div class="verse-source"><a href="https://quran.com/${esc(v.ref)}" target="_blank" rel="noopener" aria-label="${t('Read source on Quran.com','اقرأ المصدر على Quran.com')} ${esc(v.ref)}">${source}${navArt('external')}</a></div>
+    <div class="verse-thought"><strong>${esc(loc(v.theme))}</strong><p>${esc(loc(v.prompt))}</p></div>
+    <div class="verse-actions">${btn(navArt('quran')+t('Read in context','اقرأ في السياق'),'verse-jump','btn secondary',attr('ref',v.ref))}
+    ${btn(navArt('journal')+t('Reflect','تدبّر'),'daily-reflection','btn')}</div>
+   </section>
+   <section class="card day-progress">
+    ${sectionTitle(t('Today’s progress','تقدّم اليوم'))}
+    <div class="progress-ring-wrap"><div class="ring" style="--p:${pct}"><div>${pct}%</div></div>
+    <div><strong>${s.done} ${t('of','من')} ${s.total} ${t('sessions','جلسات')}</strong><p class="subtle"><bdi dir="ltr">${timeOn(localDate())} / ${s.goal}</bdi> ${t('minutes logged','دقائق مسجّلة')}</p></div></div>
+    <div class="subtle-divider"></div>${statCards()}
+   </section>
+   <section class="card my-week">${sectionTitle(t('Your week','أسبوعك'))}${weeklyChart()}</section>
+  </div>
+ </div>`
+}
+
 function planner(){let start=localDate();let dates=Array.from({length:7},(_,i)=>addDays(start,i));return heading(t('My timetable','جدولي الشخصي'),t('A flexible routine built around the time you actually have.','روتين مرن مبني وفق وقتك المتاح.'),btn(t('Personalize timetable','خصص الجدول'),'configure','btn'))+'<div class="planner-grid"><div><section class="card">'+sectionTitle(dateLabel(plannerDay),pill(esc(p.config.zone)))+'<div class="week-strip">'+dates.map(k=>'<button class="day-btn '+(k===plannerDay?'active':'')+'" data-action="pick-day" data-day="'+k+'"><span>'+dateLabel(k,{weekday:'short'})+'</span><strong>'+fromDate(k).getDate()+'</strong><span class="dot"></span></button>').join('')+'</div>'+sessionsHTML(plannerDay,true)+'<div class="split space-top">'+btn(t('Rebuild remaining plan','أعد بناء الخطة المتبقية'),'replan','btn secondary','data-day="'+plannerDay+'"')+btn(t('Calendar & alerts','التقويم والتنبيهات'),'calendar-center','btn ghost')+'</div></section>'+busyPanel()+prayerPanel()+'<section class="card"><h3>'+t('Fit your learning around life','اجعل التعلم يناسب حياتك')+'</h3><p class="subtle">'+t('Your timetable is generated from available windows. Move a session to another available time or rebuild remaining sessions after a busy day. Completed sessions stay in your record.','يُنشأ جدولك حسب أوقات الفراغ. انقل جلسة إلى وقت آخر متاح أو أعد بناء المتبقي بعد يوم مزدحم. تبقى الجلسات المكتملة في سجلك.')+'</p></section></div><div><section class="card">'+sectionTitle(t('Your routine','روتينك'))+'<div class="stats"><div class="stat"><span class="val">'+p.config.minutes+'</span><span class="label">'+t('Daily minutes','دقائق يومية')+'</span></div><div class="stat"><span class="val">'+p.config.types.length+'</span><span class="label">'+t('Focus areas','مجالات التركيز')+'</span></div><div class="stat"><span class="val">'+p.config.windows.length+'</span><span class="label">'+t('Free windows','فترات فراغ')+'</span></div></div><div class="subtle-divider"></div><div class="compact-gap">'+p.config.windows.map(w=>'<div class="list-item"><div><strong>'+esc(w.start)+'–'+esc(w.end)+'</strong><p class="desc">'+w.days.map(d=>loc(weekdays[d])).join(' · ')+'</p></div><span class="pill">'+t('Available','متاح')+'</span></div>').join('')+'</div><div class="space-top">'+btn(t('Edit my availability','عدّل وقت فراغي'),'configure','btn full secondary')+'</div></section><section class="card"><h3>'+t('Gentle reminders','تذكيرات لطيفة')+'</h3><p class="subtle">'+t('Reminders are gentle. Snooze them, choose a quiet period, or export your plan to your calendar for device-level alerts. No missed-day penalties.','التذكيرات لطيفة. أجّلها أو اختر أوقات الهدوء أو صدّر خطتك إلى تقويم جهازك للتنبيهات. لا عقوبة لأيام الفوات.')+'</p><div class="space-top">'+btn(t('Reminder settings','إعدادات التذكير'),'reminder-settings','btn full secondary')+'</div></section></div></div>'}
-function lessonCards(){let cats=[...new Set(lessons.map(x=>x.topic.en))],arr=course().filter(l=>(learningFilter==='all'||l.topic.en===learningFilter)&&(!learningSearch||(loc(l.title)+' '+loc(l.description)+' '+loc(l.topic)).toLowerCase().includes(learningSearch.toLowerCase())));return heading(t('Learning paths','مسارات التعلم'),t('Small, thoughtful lessons with real knowledge checks.','دروس قصيرة مدروسة مع تقييم الفهم.'),pill(doneCount()+'/'+lessons.length+' '+t('mastered','متقنة')))+'<section class="section-illustrated"><h2>'+t('Learn with understanding','تعلّم بفهم')+'</h2><p>'+t('Read, listen, apply, and check your understanding. Each lesson includes a Quran reference and a personal reflection.','اقرأ واستمع وطبّق وتحقق من فهمك. في كل درس مرجع قرآني وتأمل شخصي.')+'</p></section>'+pathBlock()+'<div class="toolbar"><input id="learning-search" class="input" aria-label="'+t('Search lessons','ابحث في الدروس')+'" placeholder="'+t('Search lessons…','ابحث في الدروس…')+'" value="'+esc(learningSearch)+'"><div class="filters">'+btn(t('Guided path','مسار موجّه'),'set-explore','filter '+(!explore?'active':''),'data-value="false"')+btn(t('Explore all','استكشف الكل'),'set-explore','filter '+(explore?'active':''),'data-value="true"')+'</div></div><div class="filters" style="margin-bottom:19px">'+btn(t('All topics','كل الموضوعات'),'filter-lessons','filter '+(learningFilter==='all'?'active':''),'data-value="all"')+cats.map(c=>btn(loc(lessons.find(l=>l.topic.en===c).topic),'filter-lessons','filter '+(learningFilter===c?'active':''),'data-value="'+esc(c)+'"')).join('')+'</div><div class="lesson-grid" id="lesson-grid">'+(arr.length?arr.map(l=>{let ix=course().indexOf(l),master=p.mastery[l.id],locked=!explore&&ix>0&&!p.mastery[course()[ix-1].id]?.passed&&l.id!==nextLesson().id&&!master?.passed;return '<article class="card lesson-card"><div class="lesson-art art-'+ix%4+'"><span class="glyph">'+['ن','ق','✦','م'][ix%4]+'</span><span>'+esc(loc(l.topic))+'</span></div><div class="lesson-content">'+(master?.passed?pill(t('Mastered','متقن')):locked?pill(t('Path locked','المسار مغلق'),'gray'):pill(t('Ready to study','جاهز للتعلم'),'gold'))+'<h3>'+esc(loc(l.title))+'</h3><p>'+esc(loc(l.description))+'</p><div class="source-ref">'+t('Quran','القرآن')+' '+l.ref+' · '+l.minutes+' '+t('min','د')+'</div><div class="lesson-footer"><span class="small">'+(master?.attempts?t('Best: ','الأفضل: ')+master.score+'%':t('3 pages + 5 questions','3 صفحات واختبار'))+'</span>'+btn(locked?t('Preview','معاينة'):master?.passed?t('Review','راجع'):t('Start','ابدأ'),'open-lesson','btn sm '+(locked?'secondary':''),'data-id="'+l.id+'"')+'</div></div></article>'}).join(''):'<div class="empty">'+t('No matching lessons.','لا دروس مطابقة.')+'</div>')+'</div><div class="notice space-top">'+t('Learning explanations are original educational drafts awaiting qualified scholarly review. Follow the Quran references for authoritative text and consult a qualified teacher for rulings.','الشروح مسودات تعليمية أصلية بانتظار مراجعة أهل العلم. راجع المراجع القرآنية للنص الموثوق واستشر أهل العلم في الأحكام.')+'</div>'}
+function lessonEmblem(id){
+ // Paired with a text title, each drawing follows its lesson even in a reordered path.
+ const icons={
+  seek:'M3 16v3l9 2 9-2v-3M4 13l8-2 8 2v3l-8 2-8-2zM12 2v5M5 4l3 4M19 4l-3 4M12 18v-3',
+  fatihah:'M12 7Q7 4 2 6v13q5-2 10 1 5-3 10-1V6q-5-2-10 1v13M6 10l2 .5M6 13l2 .5M16 7v7l1.5-1.5L19 14V6',
+  hope:'M2 17h20M6 17a6 6 0 1 1 12 0M12 3v4M3 7l3 3M21 7l-3 3M6 21h12',
+  remembrance:'M19 14A8 8 0 0 1 10 4a8.5 8.5 0 1 0 9 10ZM17 3l1.3 3.7L22 8l-3.7 1.3L17 13l-1.3-3.7L12 8l3.7-1.3z',
+  gratitude:'M12 21C9 18 2 14 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 6-7 10-10 13zM9 12l2 2 4-4',
+  patience:'M5 3h14M5 21h14M7 3v4q0 2 5 5-5 3-5 5v4M17 3v4q0 2-5 5 5 3 5 5v4M9 18h6M10 8h4',
+  dignity:'M12 21v-9M8 7q-2 5 4 9 6-4 4-9l-4-4zM8 11 2 8q0 10 10 10 10 0 10-10l-6 3M8 21h8',
+  parents:'M2 11l10-8 10 8M5 9v12h14V9M12 17q-5-4-3-6 1-1 3 1 2-2 3-1 2 2-3 6z',
+  justice:'M12 3v18M8 21h8M3 6h18M5 6 1.5 15h7L5 6zM19 6l-3.5 9h7L19 6zM2 15q3 5 6 0M16 15q3 5 6 0',
+  speech:'M3 6q0-2 2-2h14q2 0 2 2v10q0 2-2 2H10l-5 4v-4q-2 0-2-2zM7 9h10M7 13h7',
+  time:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0zM12 7v5l4 2M12 3v1M3 12h1M20 12h1M12 20v1',
+  mercy:'M12 21v-7M12 17Q1 17 2 7q9 0 10 10M12 13Q11 3 22 3q0 10-10 10M6 21h12'
+ };
+ return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[id]||icons.seek}"/></svg>`
+}
+function lessonCards(){let cats=[...new Set(lessons.map(x=>x.topic.en))],arr=course().filter(l=>(learningFilter==='all'||l.topic.en===learningFilter)&&(!learningSearch||(loc(l.title)+' '+loc(l.description)+' '+loc(l.topic)).toLowerCase().includes(learningSearch.toLowerCase())));return heading(t('Learning paths','مسارات التعلم'),t('Small, thoughtful lessons with real knowledge checks.','دروس قصيرة مدروسة مع تقييم الفهم.'),pill(doneCount()+'/'+lessons.length+' '+t('mastered','متقنة')))+'<section class="section-illustrated"><h2>'+t('Learn with understanding','تعلّم بفهم')+'</h2><p>'+t('Read, listen, apply, and check your understanding. Each lesson includes a Quran reference and a personal reflection.','اقرأ واستمع وطبّق وتحقق من فهمك. في كل درس مرجع قرآني وتأمل شخصي.')+'</p></section>'+pathBlock()+'<div class="toolbar"><input id="learning-search" class="input" aria-label="'+t('Search lessons','ابحث في الدروس')+'" placeholder="'+t('Search lessons…','ابحث في الدروس…')+'" value="'+esc(learningSearch)+'"><div class="filters">'+btn(t('Guided path','مسار موجّه'),'set-explore','filter '+(!explore?'active':''),'data-value="false"')+btn(t('Explore all','استكشف الكل'),'set-explore','filter '+(explore?'active':''),'data-value="true"')+'</div></div><div class="filters" style="margin-bottom:19px">'+btn(t('All topics','كل الموضوعات'),'filter-lessons','filter '+(learningFilter==='all'?'active':''),'data-value="all"')+cats.map(c=>btn(loc(lessons.find(l=>l.topic.en===c).topic),'filter-lessons','filter '+(learningFilter===c?'active':''),'data-value="'+esc(c)+'"')).join('')+'</div><div class="lesson-grid" id="lesson-grid">'+(arr.length?arr.map(l=>{let ix=course().indexOf(l),master=p.mastery[l.id],locked=!explore&&ix>0&&!p.mastery[course()[ix-1].id]?.passed&&l.id!==nextLesson().id&&!master?.passed;return '<article class="card lesson-card"><div class="lesson-art art-'+ix%4+'"><span class="glyph">'+lessonEmblem(l.id)+'</span><span>'+esc(loc(l.topic))+'</span></div><div class="lesson-content">'+(master?.passed?pill(t('Mastered','متقن')):locked?pill(t('Path locked','المسار مغلق'),'gray'):pill(t('Ready to study','جاهز للتعلم'),'gold'))+'<h3>'+esc(loc(l.title))+'</h3><p>'+esc(loc(l.description))+'</p><div class="source-ref">'+t('Quran','القرآن')+' '+l.ref+' · '+l.minutes+' '+t('min','د')+'</div><div class="lesson-footer"><span class="small">'+(master?.attempts?t('Best: ','الأفضل: ')+master.score+'%':t('3 pages + 5 questions','3 صفحات واختبار'))+'</span>'+btn(locked?t('Preview','معاينة'):master?.passed?t('Review','راجع'):t('Start','ابدأ'),'open-lesson','btn sm '+(locked?'secondary':''),'data-id="'+l.id+'"')+'</div></div></article>'}).join(''):'<div class="empty">'+t('No matching lessons.','لا دروس مطابقة.')+'</div>')+'</div><div class="notice space-top">'+t('Learning explanations are original educational drafts awaiting qualified scholarly review. Follow the Quran references for authoritative text and consult a qualified teacher for rulings.','الشروح مسودات تعليمية أصلية بانتظار مراجعة أهل العلم. راجع المراجع القرآنية للنص الموثوق واستشر أهل العلم في الأحكام.')+'</div>'}
 function openLesson(id){narration.stop();selectedLesson=lessons.find(x=>x.id===id);if(!selectedLesson)return;if(!explore&&course().indexOf(selectedLesson)>0&&id!==nextLesson().id&&!p.mastery[course()[course().indexOf(selectedLesson)-1].id]?.passed&&!p.mastery[id]?.passed){openModal(t('Explore this topic?','هل تريد استكشاف الموضوع؟'),'<p>'+t('The guided path unlocks lessons after mastery. You are also free to study any topic independently.','يفتح المسار الموجه الدروس بعد الإتقان. ويمكنك دراسة أي موضوع بشكل مستقل.')+'</p><div class="modal-actions">'+btn(t('Study independently','ادرس بشكل مستقل'),'unlock-explore','btn','data-id="'+id+'"')+btn(t('Stay on path','ابق في المسار'),'close-modal','btn secondary')+'</div>');return}
  lessonPage=0;reviewing=false;quizIdx=0;quizAnswers=[];quizSelected=null;quizChecked=false;quizResult=false;page='lesson';render();window.scrollTo(0,0);
 }
@@ -174,11 +255,71 @@ function renderContent(){if(familyActive()){renderFamily();return}let main=$('#m
  if(page==='quran'&&!quranCache[readerSurah]&&!quranLoading[readerSurah]&&!quranErrors[readerSurah]){loadSurah(readerSurah);if(!getRows(readerSurah).length)$('#verse-results').innerHTML=verseResults()}
  if(page==='hifz'&&!quranCache[hifzSurah]&&!quranLoading[hifzSurah]&&!quranErrors[hifzSurah]){loadSurah(hifzSurah);if(!getRows(hifzSurah).length)main.innerHTML=hifz()}
 }
-function render(){if(familyActive()){renderFamily();return}document.body.classList.remove('family');document.documentElement.lang=p.config.lang;document.documentElement.dir=p.config.lang==='ar'?'rtl':'ltr';let active=page==='lesson'?'learn':page;let navButton=n=>'<button class="nav-item '+(active===n[0]?'active':'')+'" data-action="go" data-page="'+n[0]+'" '+(active===n[0]?'aria-current="page"':'')+'><span class="nav-icon" aria-hidden="true">'+navArt(n[0])+'</span>'+t(n[2],n[3])+'</button>';
-$('#app').innerHTML='<div class="app-shell"><div class="mobile-overlay '+(sidebarOpen?'open':'')+'" data-action="menu"></div><aside class="sidebar '+(sidebarOpen?'open':'')+'"><div class="brand" data-action="go" data-page="today"><span class="logo-mark">ن</span><div><div class="brand-name">Nūr Daily</div><div class="brand-sub">'+t('Quran & Islamic studies','القرآن والدراسات الإسلامية')+'</div></div></div><div class="nav-heading">'+t('Your space','مساحتك')+'</div>'+nav.slice(0,8).map(navButton).join('')+btn(gardenMark()+t('Nūr Kids','نور للأطفال'),'kids-open','nav-item kids-nav')+'<div class="nav-heading">'+t('Preferences','التفضيلات')+'</div>'+nav.slice(8).map(navButton).join('')+'<div class="sidebar-foot"><button class="profile" data-action="profiles"><span class="avatar">'+esc((p.config.name||'ن').slice(0,1).toUpperCase())+'</span><span><span class="profile-name">'+esc(p.config.name||t('My learning space','مساحتي التعليمية'))+'</span><br><span class="profile-sub">'+t('Switch profile','بدّل الملف')+'</span></span></button></div></aside><div class="main-area"><header class="topbar"><div class="top-left">'+btn('☰','menu','icon-btn menu-btn','','aria-label="'+t('Open navigation','افتح القائمة')+'"')+'<div class="top-title">'+(page==='today'?t('Your daily space','مساحتك اليومية'):navName(active))+'</div></div><div class="top-right"><span class="pill gray" id="sync-status">'+(cloudReady?t('Cloud saved','محفوظ سحابياً'):t('Device storage','تخزين الجهاز'))+'</span><span class="date-tag" id="live-date">'+dateLabel(localDate())+' · <span id="live-clock"></span></span>'+btn(p.config.lang==='ar'?'EN':'العربية','switch-lang','lang-btn','','aria-label="'+t('Switch language to Arabic','تغيير اللغة إلى الإنجليزية')+'"')+btn('<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21q2 2 4 0"/></svg>'+(notificationCount()?'<span class="notification-count">'+notificationCount()+'</span>':''),'notifications','icon-btn','','aria-label="'+t('Reminders','التذكيرات')+'"')+'<button class="avatar" data-action="profiles" aria-label="'+t('Profiles','الملفات')+'">'+esc((p.config.name||'ن').slice(0,1).toUpperCase())+'</button></div></header><main id="main" class="content" tabindex="-1"></main></div><nav class="mobile-nav" aria-label="'+t('Mobile navigation','قائمة التنقل')+'">'+[nav[0],nav[1],nav[2],nav[3],['more','☰','More','المزيد']].map(n=>'<button class="'+(active===n[0]?'active':'')+'" data-action="'+(n[0]==='more'?'menu':'go')+'" data-page="'+n[0]+'"><span class="nav-icon">'+navArt(n[0])+'</span>'+t(n[2],n[3])+'</button>').join('')+'</nav></div>';
-renderContent();updateClock();cloudStatus();listening.measure();
+function render(){
+ if(familyActive()){renderFamily();return}
+ document.body.classList.remove('family');
+ document.documentElement.lang=p.config.lang;
+ document.documentElement.dir=p.config.lang==='ar'?'rtl':'ltr';
+ const active=page==='lesson'?'learn':page;
+ const navButton=([id,,en,ar])=>`<button class="nav-item ${active===id?'active':''}" data-action="go" data-page="${id}" ${active===id?'aria-current="page"':''}><span class="nav-icon" aria-hidden="true">${navArt(id)}</span>${t(en,ar)}</button>`;
+ const avatar=p.config.name?esc(Array.from(p.config.name)[0].toUpperCase()):navArt('person');
+ const mark='<img class="brand-mark" width="44" height="44" src="icon.svg" alt=""><span class="brand-name" lang="en">Nūr Daily</span>';
+ const mob=[['today','Today','اليوم'],['planner','Schedule','جدولي'],['learn','Learn','تعلّم'],['quran','Quran','القرآن'],['more','More','المزيد']];
+ const alerts=notificationCount();
+ $('#app').innerHTML=`<div class="app-shell">
+  <div class="mobile-overlay ${sidebarOpen?'open':''}" data-action="menu"></div>
+  <aside class="sidebar ${sidebarOpen?'open':''}" id="nur-menu" aria-label="${t('Main navigation','القائمة الرئيسية')}">
+   <div class="brand-line">${btn(mark,'go','brand',attr('page','today'))}${btn(navArt('close'),'menu','icon-btn menu-close','',`aria-label="${t('Close menu','إغلاق القائمة')}"`)}</div>
+   <div class="nav-heading">${t('My space','مساحتي')}</div>
+   ${nav.slice(0,8).map(navButton).join('')}
+   ${btn(gardenMark()+t('Nūr Kids','نور للأطفال'),'kids-open','nav-item kids-nav')}
+   <div class="nav-heading nav-break">${t('Preferences','التفضيلات')}</div>
+   ${nav.slice(8).map(navButton).join('')}
+   <div class="sidebar-foot">
+    <button class="profile" data-action="profiles">
+     <span class="avatar">${avatar}</span>
+     <span class="profile-caption"><span class="profile-name">${esc(p.config.name||t('My profile','ملفّي'))}</span><span class="profile-sub">${t('Switch profile','بدّل الملف')}</span></span>
+     ${navArt('profiles')}
+    </button>
+   </div>
+  </aside>
+  <div class="main-area">
+   <header class="topbar">
+    <div class="top-left">
+     ${btn(navArt('more'),'menu','icon-btn menu-btn','',`aria-label="${t('Open navigation','افتح القائمة')}" aria-controls="nur-menu" aria-expanded="${sidebarOpen}"`)}
+     <div class="top-title">${navName(active)}</div>
+     ${btn('<span class="brand-name" lang="en">Nūr Daily</span>','go','mini-brand',attr('page','today'))}
+     <span class="date-tag" id="live-date">${navArt('planner')}<span>${dateLabel(localDate())}</span><span id="live-clock"></span></span>
+    </div>
+    <div class="top-right">
+     <span id="sync-status" role="status"></span>
+     ${btn(navArt('globe')+t('العربية','English'),'switch-lang','lang-btn','',`aria-label="${t('Switch language to Arabic','تغيير اللغة إلى الإنجليزية')}"`)}
+     ${btn(navArt('bell')+(alerts?`<span class="notification-count">${alerts}</span>`:''),'notifications','icon-btn alert-btn','',`aria-label="${t('Reminders','التذكيرات')}"`)}
+     ${btn(avatar,'profiles','avatar','',`aria-label="${t('Profiles','الملفات')}"`)}
+    </div>
+   </header>
+   <main id="main" class="content" tabindex="-1"></main>
+  </div>
+  <nav class="mobile-nav" aria-label="${t('Mobile navigation','قائمة التنقل')}">${mob.map(([id,en,ar])=>btn(`<span class="nav-icon">${navArt(id)}</span>${t(en,ar)}`,id==='more'?'menu':'go',active===id?'active':'',attr('page',id),active===id?'aria-current="page"':'')).join('')}</nav>
+ </div>`;
+ renderContent();updateClock();cloudStatus();listening.measure();
+ if(sidebarOpen){$('.mobile-nav').inert=$('.main-area').inert=true}
 }
-function navigate(newPage){if(!nav.some(n=>n[0]===newPage))return;narration.stop();audioVerse=null;if(page==='journal'&&newPage!=='journal')lockJournal();if(newPage!=='quran')returnLesson=false;page=newPage;sidebarOpen=false;closeModal();render();window.scrollTo({top:0,behavior:'instant'});$('#main')?.focus({preventScroll:true})}
+
+globalThis.matchMedia?.('(min-width:711px)')?.addEventListener?.('change',event=>{
+ if(event.matches&&sidebarOpen)toggleMenu()
+});
+function toggleMenu(){
+ sidebarOpen=!sidebarOpen;
+ $('#nur-menu').classList.toggle('open',sidebarOpen);
+ $('.mobile-overlay').classList.toggle('open',sidebarOpen);
+ $('.menu-btn').setAttribute('aria-expanded',String(sidebarOpen));
+ const nav=$('.mobile-nav'),area=$('.main-area');
+ nav.inert=area.inert=sidebarOpen;
+ $(sidebarOpen?'.menu-close':'.menu-btn')?.focus({preventScroll:true});
+ window.nurMotion?.syncScene?.()
+}
+function navigate(newPage){if(!nav.some(n=>n[0]===newPage))return;narration.stop();audioVerse=null;if(page==='journal'&&newPage!=='journal')lockJournal();if(newPage!=='quran')returnLesson=false;page=newPage;sidebarOpen=false;closeModal();render();$('#main')?.classList?.add('page-enter');window.scrollTo({top:0,behavior:'instant'});$('#main')?.focus({preventScroll:true})}
 function updateClock(){let x=$('#live-clock');if(x)x.textContent=new Date().toLocaleTimeString(p.config.lang==='ar'?'ar-LB':'en-GB',{hour:'2-digit',minute:'2-digit'});let n=$('#next-clock');if(n){const task=nextScheduled(),card=n.closest('.next-card');if(card.dataset.current!==(task?.id||'')){card.outerHTML=nextBox();$('.next-card')?.classList.add('nur-next')}else n.textContent=remainingText(task)}}
 let retryAt=0,modalFocus=null,formWindows=[],cloudRevision=null,cloudReady=false,cloudDirty=false,cloudBusy=false,cloudTimer=null,syncConflict=false;
 function closeModal(){let root=$('#modal-root');if(root)root.innerHTML='';if(modalFocus?.isConnected)modalFocus.focus();modalFocus=null;}
@@ -216,7 +357,7 @@ function confirmModal(title,body,yesAction,data=''){openModal(title,'<p>'+body+'
 function reviewNotes(id){let l=lessons.find(x=>x.id===id);openModal(t('Reviewer note','ملاحظة المراجع'),'<p>'+esc(loc(l.title))+' · '+l.ref+'</p><form id="review-form" data-id="'+id+'"><div class="field"><label for="review-note">'+t('Editorial note (not approval)','ملاحظة تحريرية (ليست اعتماداً)')+'</label><textarea id="review-note" maxlength="2000">'+esc(p.reviewNotes[id]||'')+'</textarea></div><button class="btn full" type="submit">'+t('Save note','احفظ الملاحظة')+'</button></form>')}
 document.addEventListener('click',async e=>{let b=e.target.closest('[data-action]');if(!b)return;let a=b.dataset.action,d=b.dataset;switch(a){
 case 'modal-bg':if(e.target===b)closeModal();break;
-case 'close-modal':closeModal();break;case 'go':navigate(d.page);break;case 'menu':sidebarOpen=!sidebarOpen;render();break;case 'configure':configure();break;
+case 'close-modal':closeModal();break;case 'go':navigate(d.page);break;case 'menu':toggleMenu();break;case 'configure':configure();break;
 case 'add-window':formWindows=readWindows();formWindows.push({id:uid(),start:'16:00',end:'17:00',days:[1,2,3,4,5]});$('#windows').innerHTML=windowsMarkup();break;
 case 'remove-window':formWindows=readWindows().filter(w=>w.id!==d.id);$('#windows').innerHTML=windowsMarkup();break;
 case 'replan':replan(d.day,d.day===localDate());closeModal();render();window.nurMotion?.refitted();toast(t('Remaining sessions fitted into available time.','تم توزيع الجلسات المتبقية على أوقات الفراغ.'));break;
@@ -274,7 +415,7 @@ case 'journal-form':{let content=$('#journal-text').value.trim();if(!content)ret
 case 'new-profile-form':{let name=$('#new-profile-name').value.trim();if(!name)return;if(state.profiles.length>=20){toast(t('Profile limit reached.','بلغت الحدّ الأقصى للملفات.'));break}let np=makeProfile(name);np.config.lang=p.config.lang;state.profiles.push(np);switchProfile(np.id);configure();break;}
 case 'review-form':p.reviewNotes[form.dataset.id]=$('#review-note').value.trim();save();closeModal();render();toast(t('Editorial note saved.','تم حفظ الملاحظة التحريرية.'));break;
 }});
-document.addEventListener('keydown',e=>{let m=$('.modal');if(e.key==='Escape'){if(m)closeModal();else if(sidebarOpen){sidebarOpen=false;render()}}if(e.key==='Tab'&&m){let el=[...m.querySelectorAll('button:not(:disabled),a[href],input,select,textarea')].filter(x=>x.offsetParent!==null);if(el.length){if(e.shiftKey&&document.activeElement===el[0]){e.preventDefault();el[el.length-1].focus()}else if(!e.shiftKey&&document.activeElement===el[el.length-1]){e.preventDefault();el[0].focus()}}}});
+document.addEventListener('keydown',e=>{let m=$('.modal');if(e.key==='Escape'){if(m)closeModal();else if(sidebarOpen)toggleMenu()}if(e.key==='Tab'&&m){let el=[...m.querySelectorAll('button:not(:disabled),a[href],input,select,textarea')].filter(x=>x.offsetParent!==null);if(el.length){if(e.shiftKey&&document.activeElement===el[0]){e.preventDefault();el[el.length-1].focus()}else if(!e.shiftKey&&document.activeElement===el[el.length-1]){e.preventDefault();el[0].focus()}}}});
 function installState(next){if(!next?.profiles?.length)return false;state=next;p=state.profiles.find(x=>x.id===state.active)||state.profiles[0];state.active=p.id;normalize();readerSurah=p.lastSurah;saveLocal();return true}
 function saveLocal(){try{localStorage.setItem(storageKey,JSON.stringify(state))}catch{}}
 function cloudStatus(){let el=$('#sync-status');if(el){el.textContent=syncConflict?t('Sync conflict','تعارض المزامنة'):cloudReady?(cloudDirty||cloudBusy?t('Saving…','جار الحفظ…'):t('Cloud saved','محفوظ سحابياً')):t('Device storage','تخزين الجهاز');el.className='pill '+(syncConflict?'red':cloudReady?'':'gray')}}

@@ -8,11 +8,11 @@ if hashlib.sha256((root/'ui/assets/tanzil-uthmani.xml').read_bytes()).hexdigest(
 dist=root/'dist'
 if dist.exists(): shutil.rmtree(dist)
 (dist/'server').mkdir(parents=True)
-mime={'.svg':'image/svg+xml','.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.webmanifest':'application/manifest+json','.webp':'image/webp','.mp3':'audio/mpeg','.ttf':'font/ttf','.xml':'application/xml; charset=utf-8','.txt':'text/plain; charset=utf-8'}
+mime={'.svg':'image/svg+xml','.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.webmanifest':'application/manifest+json','.webp':'image/webp','.mp3':'audio/mpeg','.ttf':'font/ttf','.woff':'font/woff','.xml':'application/xml; charset=utf-8','.txt':'text/plain; charset=utf-8'}
 assets={}
 for path in sorted((root/'ui').rglob('*')):
     if not path.is_file():continue
-    binary=path.suffix in ('.webp','.mp3','.ttf')
+    binary=path.suffix in ('.webp','.mp3','.ttf','.woff')
     assets['/'+path.relative_to(root/'ui').as_posix()]={'type':mime[path.suffix],'binary':binary,'body':base64.b64encode(path.read_bytes()).decode() if binary else path.read_bytes().decode('utf-8')}
 assets['/']=assets['/index.html']
 worker='const ASSETS='+json.dumps(assets,ensure_ascii=False,separators=(',',':'))+';\n'+(root/'ui/routine.js').read_text()+'\n'+(root/'server/calendar.mjs').read_text()+'\n'+(root/'server/worker.mjs').read_text()

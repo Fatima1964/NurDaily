@@ -128,10 +128,18 @@ function duePanel(onlyHifz=false){
 }
 function dailyLaunch(){
  const due=dueList().filter(x=>x.at<=localDate()),ref=resumeRef();
- 
- return `<div class="daily-launch"><div>${btn(gardenMark()+t('Nūr Kids','نور للأطفال'),'kids-open','btn sm kids-open')}${btn(t('Listen to Quran','استمع للقرآن'),'go','btn sm secondary',attr('page','listen'))}${btn(t('I have 5 minutes','لديّ خمس دقائق'),'quick-time','btn sm secondary')}${due.length?btn(t('Review','مراجعة')+' ('+due.length+')','go','btn ghost sm',attr('page','progress')):''}</div>
- ${btn(t('Resume ','متابعة ')+esc(titleSurah(resumeSurah()))+' '+ref,'verse-jump','btn ghost sm',attr('ref',ref))}</div>`;
+ const tile=(art,title,detail,action,data='')=>btn(
+  `<span class="launch-image image-${art}" aria-hidden="true"></span><span class="launch-text"><b>${title}</b><small>${detail}</small></span>`,
+  action,'launch launch-'+art,data);
+ return `<nav class="launch-grid" aria-label="${t('Quick access','وصول سريع')}">
+  ${tile('book',t('Read Quran','قراءة القرآن'),`${esc(titleSurah(resumeSurah()))} <bdi dir="ltr">${esc(ref)}</bdi>`,'verse-jump',attr('ref',ref))}
+  ${tile('audio',t('Listen','استمع'),t('Quran & stories','القرآن والقصص'),'go',attr('page','listen'))}
+  ${tile('time',t('5 minutes','٥ دقائق'),t('Quick session','جلسة قصيرة'),'quick-time')}
+  ${tile('kids',t('Nūr Kids','نور للأطفال'),t('Stories & recitation','قصص وتلاوة'),'kids-open')}
+  ${due.length?btn(navArt('hifz')+t('Ready for review','جاهز للمراجعة')+' ('+due.length+')','go','btn secondary due-review',attr('page','progress')):''}
+ </nav>`
 }
+
 function lessonSupport(l,index){
  const story=stories.find(s=>s.ref===l.ref||s.ref.split('-')[0]===l.ref.split('-')[0]);
  const ref=l.ref.split('-')[0];
@@ -399,7 +407,16 @@ function navArt(name){
   progress:'M4 20h16M6 16v-5m6 5V4m6 12V8',
   sources:'M12 2l8 4v6q0 6-8 10-8-4-8-10V6zM8 12l3 3 5-6',
   settings:'M3 7h4m4 0h10M3 17h10m4 0h4M7 5h4v4H7zM13 15h4v4h-4z',
-  more:'M3 6h18M3 12h18M3 18h18'
+  more:'M3 6h18M3 12h18M3 18h18',
+  person:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4.5 20a7.5 6 0 0 1 15 0',
+  profiles:'M8 9l4-4 4 4m-8 6 4 4 4-4',
+  bell:'M18 9a6 6 0 0 0-12 0c0 5-2 6-2 8h16c0-2-2-3-2-8M10 20q2 2 4 0M12 2v1',
+  globe:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M3 12h18M12 3Q4 12 12 21Q20 12 12 3',
+  close:'M6 6l12 12M6 18 18 6',
+  edit:'M4 16L16 4q2-2 4 0t0 4L8 20l-5 1ZM14 6l4 4M13 20h8',
+  play:'M6 4l13 8-13 8z',
+  external:'M14 4h6v6M20 4 10 14M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
+  refresh:'M20 5v5h-5M4 19v-5h5M20 10a8 8 0 0 0-15-2m-1 6a8 8 0 0 0 15 2'
  };
  return `<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${path[name]||path.learn}"/></svg>`;
 }

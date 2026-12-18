@@ -3,14 +3,21 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 const src = readFileSync(new URL('../ui/motion.js', import.meta.url),'utf8');
-const pending = new Set();
+const pending = new Map();
 let nextFrame = 0, onView, onChange, onVisibility, button, reduced = true, active = true;
 let paused = 'no', modal = false, onModal;
+let draws=0,depth=0;
+const brush={
+ setTransform(){},clearRect(){draws++},save(){depth++},restore(){assert(depth>0);depth--},
+ createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}}),
+ fill(){},fillRect(){},rotate(){},translate(){},scale(){},beginPath(){},arc(){},clip(){},
+ moveTo(){},lineTo(){},closePath(){},quadraticCurveTo(){}
+};
 const elem = () => ({
   classList:{toggle(){},add(){}},setAttribute(){},
   append(node){button=node},prepend(){},insertAdjacentHTML(){},
   addEventListener(name,fn){this[name]=fn},
-  querySelector:()=>({getContext:()=>({setTransform(){},clearRect(){}})})
+  querySelector:()=>({getContext:()=>brush})
 });
 const hero=elem(), root=elem();
 root.querySelector=s=>s==='.hero'?hero:s==='.ring'?null:elem();
@@ -31,7 +38,7 @@ const scope={
     disconnect(){}
   },
   MutationObserver:class {constructor(f){onModal=f} observe(){}},
-  requestAnimationFrame(){pending.add(++nextFrame);return nextFrame},
+  requestAnimationFrame(callback){pending.set(++nextFrame,callback);return nextFrame},
   cancelAnimationFrame(frame){pending.delete(frame)},
   t:s=>s
 };
@@ -42,6 +49,13 @@ assert.equal(button.hidden,true);
 assert.equal(pending.size,0,'Reduced motion must not run a frame loop');
 reduced=false;onChange();assert.equal(pending.size,1);
 onView(true);assert.equal(pending.size,1,'One running loop at most');
+// Simulate a complete flock passage and ensure canvas state is balanced.
+const before=draws;
+for(let tick=0;tick<170;tick++){
+ const [[id,fn]]=pending;pending.delete(id);fn(tick*80);
+ assert.equal(depth,0);assert.equal(pending.size,1)
+}
+assert.equal(draws-before,170);
 button.click();assert.equal(paused,'yes');assert.equal(pending.size,0);
 button.click();assert.equal(paused,'no');assert.equal(pending.size,1);
 onView(false);assert.equal(pending.size,0);

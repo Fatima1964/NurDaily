@@ -9,18 +9,18 @@ window.nurMotion = (() => {
   const pi = Math.PI, tau = 2 * pi;
 
   // Work in the original photo's coordinates. Draw only over its sunlit portion.
-  const dust = Array.from({ length: 30 }, (_, i) => ({
-    x: 733 + i * 307 % 900, y: 125 + i * 191 % 610,
-    r: 1.5 + (i * 1.73 % 3.25), phase: i * 2.4, speed: .42 + (i % 7) * .057
+  const dust = Array.from({ length: 34 }, (_, i) => ({
+    x: 762 + i * 307 % 830, y: 256 + i * 191 % 538,
+    r: 1.3 + (i * 1.73 % 2.8), phase: i * 2.4, speed: .42 + (i % 7) * .057
   }));
 
   function drawSwallow(c, t, start, height, size, tilt) {
-    const u = (t - start) / 4.7;
+    const u = (t - start) / (5.7 + tilt);
     if (u <= 0 || u >= 1) return;
     // A shallow climb, a glide above the minaret, then a bank toward the arch.
-    const x = 1335 - 310 * u;
-    const y = 197 - 36 * u - 95 * Math.sin(pi * u) + height;
-    const flap = Math.sin(tau * (t * (2.75 + tilt) + start));
+    const x = 1351 - 346 * u;
+    const y = 214 - 49 * u - 79 * Math.sin(pi * u) + height;
+    const flap = Math.sin(tau * (t * (2.85 + tilt) + start));
     const beat = Math.pow(.5 + .5 * Math.cos(t * 3.4 + start), 1.6);
     const wing = 7 + beat * (flap * 15 - 6);
     const span = 24 - 4 * beat * Math.abs(flap);
@@ -44,12 +44,24 @@ window.nurMotion = (() => {
   function draw(t) {
     const c = context;
     c.clearRect(640, 0, 1032, 941);
-    const passage = t % 14;
-    drawSwallow(c, passage, .12, 2, 1.15, .05);
-    drawSwallow(c, passage, .89, 24, .84, -.07);
-    drawSwallow(c, passage, 1.77, -5, .67, .13);
+    // Keep the birds behind the minaret and in the open part of the sky.
+    const passage = t % 12.5;
+    c.save();
+    c.beginPath();
+    c.moveTo(1105, 0); c.lineTo(1145, 0); c.lineTo(1328, 208);
+    c.lineTo(1388, 242); c.lineTo(1360, 263); c.lineTo(1195, 228);
+    c.lineTo(1174, 209); c.lineTo(1165, 167); c.lineTo(1158, 111);
+    c.lineTo(1148, 165); c.lineTo(1138, 230); c.lineTo(1001, 205);
+    c.lineTo(1024, 123); c.closePath(); c.clip();
+    drawSwallow(c, passage, -.3, 3, 1.13, .05);
+    drawSwallow(c, passage, .55, 28, .81, -.07);
+    drawSwallow(c, passage, 1.57, -8, .65, .13);
+    c.restore();
 
-    const shimmer = .5 + .5 * Math.sin(t * .83 - 1.45);
+    // Two overlapping rhythms model changing light filtered by the leaves.
+    const shimmer = .52 + .34 * Math.sin(t * .81 - 1.45) + .14 * Math.cos(t * 1.89);
+    c.save();
+    c.globalCompositeOperation = 'screen';
     const light = c.createRadialGradient(1593, 294, 2, 1593, 294, 295 + 130 * shimmer);
     light.addColorStop(0, 'rgba(255,252,201,.94)');
     light.addColorStop(.20, 'rgba(255,223,142,.43)');
@@ -70,6 +82,22 @@ window.nurMotion = (() => {
       c.globalAlpha = alpha * (.25 + .75 * shimmer);
       c.beginPath(); c.moveTo(0,-6); c.lineTo(-850,end-spread);
       c.lineTo(-850,end+spread); c.lineTo(0,6); c.fill();
+    }
+    c.restore();
+    // Reflected highlights travel only over the marble tiles below the arch.
+    for (const [x, y, length, phase] of [[1172,659,51,.7],[1094,713,73,2.1],[1213,770,39,3.2],[929,815,59,5],[1482,600,36,2.4]]) {
+      const gleam = Math.pow(Math.max(0, Math.sin(.92 * t + phase)), 5);
+      if (gleam < .01) continue;
+      c.save();
+      c.translate(x + 7 * Math.sin(t * .91 + phase), y);
+      c.rotate(-.045);
+      c.scale(length * (.65 + .35 * gleam), 3);
+      const glow = c.createRadialGradient(0,0,0,0,0,1);
+      glow.addColorStop(0, '#fff9d0'); glow.addColorStop(1, 'rgba(255,218,124,0)');
+      c.fillStyle = glow;
+      c.globalAlpha = gleam * .75;
+      c.fillRect(-1,-1,2,2);
+      c.restore();
     }
     c.restore();
     c.fillStyle = '#ffebac';
@@ -100,6 +128,7 @@ window.nurMotion = (() => {
     if (control) {
       control.hidden = reduced || !context;
       control.classList.toggle('is-paused', paused);
+      root?.classList.toggle('motion-paused', paused || reduced);
       const label = paused ? t('Play courtyard animation','تشغيل حركة الفناء') :
                              t('Pause courtyard animation','إيقاف حركة الفناء مؤقتًا');
       control.title = label;
@@ -180,10 +209,6 @@ window.nurMotion = (() => {
     // An eightfold screen unfolds once, independent of the fixed verse text.
     root.querySelector('.verse-card').insertAdjacentHTML('afterbegin',
       '<span class="nur-star" aria-hidden="true"><i></i><i></i><i></i><i></i></span>');
-    for (const symbol of root.querySelectorAll('.quick-card .symbol')) {
-      symbol.setAttribute('aria-hidden', 'true');
-      symbol.innerHTML = '<i></i><i></i><i></i>';
-    }
     if (motionQuery.matches) return;
     if (previous) {
       const ring = root.querySelector('.ring');
@@ -194,7 +219,7 @@ window.nurMotion = (() => {
       return;
     }
     // Sections remain visible and usable even without animation support.
-    const sections = root.querySelectorAll('.main-col > section, .right-col > section');
+    const sections = root.querySelectorAll('.hero, .launch-grid, .main-col > section, .right-col > section');
     if ('IntersectionObserver' in window) {
       reveals = new IntersectionObserver(entries => {
         for (const entry of entries) {
@@ -223,5 +248,5 @@ window.nurMotion = (() => {
   document.addEventListener('visibilitychange', syncScene);
   motionQuery.addEventListener?.('change', syncScene);
   new MutationObserver(syncScene).observe(document.getElementById('modal-root'), { childList:true });
-  return {mount, taskChanged, refitted};
+  return {mount, taskChanged, refitted, syncScene};
 })();

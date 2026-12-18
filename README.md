@@ -42,3 +42,9 @@ Open #recite directly, select Listen & recite in the Kids menu or garden, or ope
 Practice pauses after the selected number of readings of each ayah and waits for a child to proceed. Unchecking Pause for my turn plays the chosen interval in order and stops at its final ayah. Recitation uses the [Al Quran Cloud CDN](https://alquran.cloud/cdn) with Mishary Alafasy recordings at 128 kbps, retrying at 64 kbps for the same ayah. Audio requires connectivity.
 
 The Arabic practice text is [Tanzil Project](https://tanzil.net/) Uthmani 1.1. The original unmodified XML retains its attribution and license. Source: https://tanzil.net/pub/download/index.php?marks=true&sajdah=true&quranType=uthmani&outType=xml . Use the numbered ayah text attribute for each recording. The separate chapter opening attribute is not an additional numbered ayah. To update, check https://tanzil.net/updates/ and verify the indexing and original file digest before changing the build check. The Amiri Quran typeface is distributed with its Open Font License under ui/assets. The service worker caches these public resources on demand.
+
+## Courtyard design
+
+The home screen keeps the original courtyard photograph. The transparent canvas draws swallows, sunlight and reflections in the photograph’s coordinate system. The pause button saves a device preference. Reduced motion disables both the canvas loop and decorative CSS animation. The dashboard and story menu use the same local illustration assets in both languages.
+
+The English interface uses DM Sans and Fraunces. The Arabic interface uses Noto Sans Arabic and Noto Naskh Arabic. Quran passages use Amiri Quran. The font license texts are in ui/fonts and ui/assets. Keep the versioned asset URLs in ui/index.html and ui/sw.js in sync. Test narrow screens, right-to-left reading, large text, reduced motion and return navigation before publishing.

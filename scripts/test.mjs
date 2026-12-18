@@ -24,3 +24,20 @@ for(const [path,mime] of [['tanzil-uthmani.xml','application/xml'],['amiri-quran
  assert.deepEqual(Buffer.from(await asset.arrayBuffer()),readFileSync(new URL('../ui/assets/'+path,import.meta.url)))
 }
 console.log('PASS: verbatim Uthmani XML and Quran font delivery');
+
+// Each visible font, shortcut and ornament should survive packaging and offline installation.
+const home=await (await req('/')).text(), shell=await (await req('/sw.js')).text();
+const css=await (await req('/design.css?v=9')).text();
+const bundled=new Set([...css.matchAll(/url\(([^)]+)\)/g)].map(m=>m[1]));
+assert.equal([...bundled].filter(path=>path.endsWith('.woff')).length,7);
+for(const path of bundled){
+ const asset=await req('/'+path);
+ assert.equal(asset.status,200,path);
+ assert(shell.includes("'"+path+"'"),path+' missing from offline cache');
+ if(path.endsWith('.woff'))assert.equal(asset.headers.get('content-type'),'font/woff');
+ assert.deepEqual(Buffer.from(await asset.arrayBuffer()),readFileSync(new URL('../ui/'+path,import.meta.url)));
+}
+for(const [,path] of home.matchAll(/(?:src|href)="([^"#]+\?v=\d+)"/g)){
+ assert(shell.includes("'"+path+"'"),path+' version missing from service worker');
+}
+console.log('PASS: local fonts, illustrated controls, and offline shell versions');

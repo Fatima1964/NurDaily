@@ -1,6 +1,8 @@
 // Cache the public application shell and individual public editions only.
-const shell='nur-shell-8.0', library='nur-passages-3';
-const assets=['./','styles.css?v=6','content.js?v=6','library.js?v=6','routine.js?v=6','motion.js?v=2','app.js?v=6','private.js?v=6','listening.js?v=6','storybook.js?v=6','family.js?v=8','kids-recitation.js?v=8','kids-recitation.css?v=8','assets/nur-illustrations.webp','experience.css?v=7','voice-data.js?v=6','narration.js?v=6','companion.js?v=6','icon.svg','manifest.webmanifest','assets/dawn-courtyard.webp'];
+const shell='nur-shell-9.0', library='nur-passages-3';
+const assets=['./','styles.css?v=9','content.js?v=6','library.js?v=6','routine.js?v=6','motion.js?v=9','app.js?v=9','private.js?v=6','listening.js?v=9','storybook.js?v=6','family.js?v=9','kids-recitation.js?v=8','kids-recitation.css?v=8','assets/nur-illustrations.webp','experience.css?v=7','voice-data.js?v=6','narration.js?v=6','companion.js?v=9','icon.svg','manifest.webmanifest','assets/dawn-courtyard.webp',
+ 'assets/activities.webp','assets/lattice.svg','assets/amiri-quran.ttf?v=1','design.css?v=9',
+ 'fonts/NotoNaskhArabic-Bold.woff','fonts/NotoSansArabic-Bold.woff','fonts/NotoSansArabic-Regular.woff','fonts/dm-sans-bold.woff','fonts/dm-sans-regular.woff','fonts/fraunces-bold.woff','fonts/fraunces-regular.woff'];
 self.addEventListener('install',evt=>evt.waitUntil(caches.open(shell).then(c=>c.addAll(assets)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
  for(const name of await caches.keys())if(name.startsWith('nur-shell-')&&name!==shell)await caches.delete(name);
@@ -21,8 +23,8 @@ self.addEventListener('fetch',event=>{
     return res
    })());return
  }
- // Load the Arabic text and typeface only when a child opens recitation.
- if(url.origin===location.origin&&['assets/tanzil-uthmani.xml?v=1.1','assets/amiri-quran.ttf?v=1'].some(a=>new URL(a,self.registration.scope).href===r.url)){
+ // Load the full text only when needed. Amiri is now used on Today.
+ if(url.origin===location.origin&&new URL('assets/tanzil-uthmani.xml?v=1.1',self.registration.scope).href===r.url){
   event.respondWith((async()=>{
    const c=await caches.open(library),cached=await c.match(r);if(cached)return cached;
    const res=await fetch(r);

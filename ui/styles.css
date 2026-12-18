@@ -145,7 +145,7 @@
   transform:translateY(-1px) rotate(-45deg);
 }
 .dashboard-grid .task-title,.dashboard-grid .task-meta {overflow-wrap:anywhere}
-.dashboard-grid .quick-card .symbol {transform-origin:50% 75%}
+
 .dashboard-grid .quick-card,.dashboard-grid .hero-action,.dashboard-grid .check-btn {
   transition:transform .22s ease,box-shadow .22s ease,background-color .22s ease;
 }
@@ -184,7 +184,7 @@
 @media (prefers-reduced-motion:no-preference) {
   .dashboard-grid {--enter-curve:cubic-bezier(.2,.76,.25,1)}
   [dir=rtl] .dashboard-grid {--nur-slide:10px}
-  .hero.nur-reveal > :is(.eyebrow,h1,p,.hero-action) {
+  .hero.nur-reveal > :is(.invocation,h1,p,.hero-action) {
     animation:nur-arrive .57s var(--enter-curve) backwards;
   }
   .hero.nur-reveal > h1 {animation-delay:.07s}
@@ -192,7 +192,7 @@
   .hero.nur-reveal > .hero-action {animation-delay:.2s}
   .hero.nur-reveal .hero-action::after {animation:nur-sheen 1.16s ease .62s}
   .dashboard-grid .nur-reveal .nur-star i {animation:nur-unfold 1.55s var(--enter-curve) .05s backwards}
-  .dashboard-grid .nur-reveal:not(.hero,.verse-card) {animation:nur-arrive .45s var(--enter-curve) .065s backwards}
+  .dashboard-grid .nur-reveal:not(.hero,.verse-card,.launch-grid) {animation:nur-arrive .45s var(--enter-curve) .065s backwards}
   .nur-reveal .session,.nur-refit .session {
     animation:nur-time .42s var(--enter-curve) calc(.095s + var(--order,0) * .065s) backwards;
   }
@@ -275,8 +275,7 @@
   .dashboard-grid .right-col .card{padding:18px}
 }
 @media(max-width:485px) {
-  .nur-courtyard{top:0;height:100%}
-  .hero.has-courtyard :is(.eyebrow,h1,p){text-shadow:0 1px 4px #06190ed9}
+
   .nur-scene::after{background:linear-gradient(90deg,#0a241def,#0a241dcd 45%,#0a241d94 71%,#0a241d0a 94%)}
 }
 @media(max-width:365px){
@@ -285,67 +284,6 @@
   .dashboard-grid .hero-action{font-size:.82rem;padding-inline:10px}
   .hero.has-courtyard .eyebrow{font-size:.7rem}
 }
-
-/* Quick actions: turn the page, follow the sound levels, or write a line. */
-.dashboard-grid .quick-card .symbol {position:relative;color:#285540;perspective:65px}
-.dashboard-grid .quick-card .symbol i{position:absolute;display:block;font-style:normal}
-.quick-card[data-page=quran] .symbol i {
-  width:12px;height:17px;top:11px;
-  border:1.8px solid;border-radius:3px 3px 1px 1px;
-}
-.quick-card[data-page=quran] i:first-child{
-  right:50%;transform:skewY(12deg);transform-origin:right bottom;background:#f4f8ef;
-}
-.quick-card[data-page=quran] i:nth-child(2){
-  left:calc(50% - 1px);transform:skewY(-12deg);transform-origin:left bottom;background:#f4f8ef;
-}
-.quick-card[data-page=quran] i:last-child {
-  left:calc(50% - 1px);transform:skewY(-12deg);transform-origin:left bottom;background:#f4f8ef;
-}
-.dashboard-grid .quick-card[data-page=listen] .symbol {
-  color:#845b22;display:flex;justify-content:center;align-items:center;gap:3px
-}
-.quick-card[data-page=listen] .symbol i {
-  position:static;width:3px;height:12px;background:currentColor;border-radius:8px;
-}
-.quick-card[data-page=listen] .symbol i:nth-child(2) {height:23px}
-.quick-card[data-page=listen] .symbol i:last-child {height:16px}
-.quick-card[data-page=listen] .symbol::before,.quick-card[data-page=listen] .symbol::after {
-  content:"";width:2px;height:6px;border-radius:8px;background:currentColor;
-}
-.dashboard-grid .quick-card[data-page=journal] .symbol{color:#325764}
-.quick-card[data-page=journal] i:first-child {
-  width:8px;height:20px;transform:translate(1px,-1px) rotate(43deg);
-  border:2px solid;border-radius:3px 3px 1px 1px;
-}
-.quick-card[data-page=journal] i:first-child::after {
-  content:"";position:absolute;top:100%;left:-2px;
-  border-top:7px solid currentColor;border-inline:4px solid transparent;
-}
-.quick-card[data-page=journal] i:nth-child(2) {
-  width:13px;height:2px;background:currentColor;
-  translate:4.5px 10px;border-radius:3px;transform-origin:left;
-}
-@keyframes nur-page-turn {
-  0%,10%{transform:rotateY(0) skewY(-12deg)}
-  80%,100%{transform:rotateY(-180deg) skewY(-12deg)}
-}
-@keyframes nur-level {0%,100%{transform:scaleY(1)}50%{transform:scaleY(.32)}}
-@keyframes nur-note {
-  0%{transform:translate(1px,-1px) rotate(43deg)}
-  25%{transform:translate(6px,-3px) rotate(32deg)}
-  66%{transform:translate(17px,-1px) rotate(37deg)}
-  100%{transform:translate(1px,-1px) rotate(43deg)}
-}
-@media (prefers-reduced-motion:no-preference) {
-  .quick-card[data-page=quran]:is(:hover,:focus-visible) i:last-child {animation:nur-page-turn .85s ease-in-out}
-  .quick-card[data-page=listen]:is(:hover,:focus-visible) i {animation:nur-level .46s ease-in-out 2}
-  .quick-card[data-page=listen]:is(:hover,:focus-visible) i:nth-child(2){animation-delay:.1s}
-  .quick-card[data-page=listen]:is(:hover,:focus-visible) i:last-child{animation-delay:.21s}
-  .quick-card[data-page=journal]:is(:hover,:focus-visible) i:first-child {animation:nur-note .84s ease-in-out}
-  .quick-card[data-page=journal]:is(:hover,:focus-visible) i:nth-child(2) {animation:nur-bar-progress .48s ease-in-out .1s backwards}
-}
-@media(max-width:710px){.quick-card[data-page=quran] .symbol i{top:8px}}
 
 /* Daily study controls */
 :root{--muted:#53685f}
@@ -356,10 +294,10 @@ h1,h2,h3,.profile-name,.entry,.detail,.task-title,.modal,.verse-meaning,.lesson-
 input,select,textarea{min-width:0;max-width:100%}
 select{appearance:none;padding-inline-end:34px!important;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%2323453b' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E")!important;background-position:right 12px center!important;background-size:14px!important;background-repeat:no-repeat!important}
 [dir=rtl] select{background-position:left 12px center!important}
-.daily-launch,.daily-launch>div,.reader-search,.slot-form,.journal-privacy{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-.daily-launch{justify-content:space-between;margin-block:-7px}
-.daily-launch>.btn{font-size:.875rem}
-.daily-launch .btn.secondary{border-color:#bccfc2;background:#e6efe7;color:#123f35}
+.reader-search,.slot-form,.journal-privacy{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+
+
+
 #timer-strip{position:sticky;top:76px;background:#f9edd3;border:1px solid #ead6a8;border-radius:16px;padding:12px 16px;margin-bottom:16px;z-index:8;box-shadow:var(--shadow);font-variant-numeric:tabular-nums}
 #timer-strip .btn+.btn{margin-inline-start:7px}
 .slot-form{align-items:end}
@@ -397,7 +335,7 @@ select{appearance:none;padding-inline-end:34px!important;background-image:url("d
 .large-text :is(.card p,.lesson-view .body-copy){font-size:1.1rem}
 @media(max-width:1180px){.path-dots{grid-template-columns:repeat(10,minmax(0,1fr))}}
 @media(max-width:780px){.path-dots{grid-template-columns:repeat(6,minmax(0,1fr))}.slot-form .btn{min-height:43px}}
-@media(max-width:710px){.daily-launch{margin-block:-4px;gap:2px;justify-content:space-between}.daily-launch .btn{font-size:.84rem}.daily-launch .btn.ghost{padding:6px 0}#timer-strip{top:62px}.verse-row{padding:16px}.verse-row .split{gap:4px}.reader-grid .field{margin-bottom:8px}.reader-grid .player audio{max-width:100%}.hero p,.muted,.body-copy,.subtle,.detail .desc{font-size:1rem}.mobile-nav button{min-width:0}.mobile-nav .nav-icon{font-size:1.25rem}.reader-controls{flex-wrap:wrap}.planner-grid .session{grid-template-columns:52px 34px minmax(0,1fr)}.planner-grid .session .task-actions{grid-column:2/4;justify-content:flex-end}.btn.sm,.step{min-height:40px}.session .task-actions .btn{min-height:35px}.card .stats .label{overflow-wrap:anywhere}}
+@media(max-width:710px){#timer-strip{top:62px}.verse-row{padding:16px}.verse-row .split{gap:4px}.reader-grid .field{margin-bottom:8px}.reader-grid .player audio{max-width:100%}.hero p,.muted,.body-copy,.subtle,.detail .desc{font-size:1rem}.mobile-nav button{min-width:0}.mobile-nav .nav-icon{font-size:1.25rem}.reader-controls{flex-wrap:wrap}.planner-grid .session{grid-template-columns:52px 34px minmax(0,1fr)}.planner-grid .session .task-actions{grid-column:2/4;justify-content:flex-end}.btn.sm,.step{min-height:40px}.session .task-actions .btn{min-height:35px}.card .stats .label{overflow-wrap:anywhere}}
 @media(max-width:430px){.path-dots{grid-template-columns:repeat(5,minmax(0,1fr))}.reader-grid .reader-controls{display:grid;grid-template-columns:1fr}.dashboard-grid .session .task-icon{display:none}.dashboard-grid .session{grid-template-columns:44px minmax(0,1fr) auto;gap:7px}.dashboard-grid .task-meta{font-size:12px}.daily-launch .btn{font-size:.8rem}.step{min-height:38px}.slot-form .btn{flex:1 1 100%}.large-text .dashboard-grid .session .task-actions{grid-column:2/4}.large-text .dashboard-grid .session{grid-template-columns:56px minmax(0,1fr)}}
 
 

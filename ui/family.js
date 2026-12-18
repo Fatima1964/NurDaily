@@ -33,12 +33,12 @@ function gardenMark(){return '<svg class="garden-mark" width="23" height="23" vi
 function practiceEntry(direct=false){
  const title=t('Listen & recite','أستمع وأتلو');
  const detail=t('Choose your own surah and ayahs','اختر السورة والآيات التي تودّ تلاوتها');
- return btn('<span class="practice-icon">'+navArt('listen')+'</span><span><b>'+title+'</b><span>'+detail+'</span></span>',direct?'kids-enter':'kids-practice','practice-entry',direct?attr('level','recite'):'')
+ return btn('<span class="practice-icon launch-image image-audio" aria-hidden="true"></span><span><b>'+title+'</b><span>'+detail+'</span></span>',direct?'kids-enter':'kids-practice','practice-entry',direct?attr('level','recite'):'')
 }
 function openFamily(){
  openModal(t('Nūr Kids','نور للأطفال'),`${kidPractice.active()?'':practiceEntry(true)}
  <h3 class="kid-story-label">${t('Illustrated stories','قصص مصوّرة')}</h3>
- <div class="kid-levels">${[['together',t('Listen together','نستمع معاً'),t('Ages 5–7 • Read together with a slower voice and guided choices','٥–٧ سنوات • قراءة مشتركة مع سرد أبطأ وخيارات موجّهة')],['explore',t('Read and think','نقرأ ونفكّر'),t('Ages 8–12 • Read an ayah and discuss an extra question','٨–١٢ سنة • تلاوة آية وسؤال إضافي للنقاش')]].map(([level,label,info])=>btn('<b>'+label+'</b><span>'+info+'</span>','kids-enter','kid-level',attr('level',level))).join('')}</div>
+ <div class="kid-levels">${[['together',t('Listen together','نستمع معاً'),t('Ages 5–7 • Read together with a slower voice and guided choices','٥–٧ سنوات • قراءة مشتركة مع سرد أبطأ وخيارات موجّهة')],['explore',t('Read and think','نقرأ ونفكّر'),t('Ages 8–12 • Read an ayah and discuss an extra question','٨–١٢ سنة • تلاوة آية وسؤال إضافي للنقاش')]].map(([level,label,info])=>btn('<span class="level-art" aria-hidden="true">'+storyPicture(level==='together'?0:1)+'</span><span class="level-copy"><b>'+label+'</b><span>'+info+'</span></span>','kids-enter','kid-level',attr('level',level))).join('')}</div>
  <p class="small">${t('Stay with your child. Garden progress stays in this tab. Recitation practice uses no microphone.','رافق طفلك أثناء النشاط. تبقى أزهار الحديقة في علامة التبويب هذه. لا يتطلب التدريب على التلاوة ميكروفونًا.')}</p>
  <p class="small">${t('These stories are fiction. The short meanings are teaching notes awaiting review. Recitation streams online. Stories and explanations use AI narration. Quran recitation uses recordings of a human reciter.','القصص من الخيال. المعاني المبسّطة ملاحظات تعليمية بانتظار المراجعة. القصص والشروح بأصوات مولّدة بالذكاء الاصطناعي، أمّا التلاوة فهي تسجيلات لقارئ القرآن عبر الإنترنت.')}</p>`);
 }
@@ -53,8 +53,8 @@ function gardenArt(stars){
  return `<svg class="garden-art" aria-hidden="true" viewBox="0 0 410 222"><defs>
  <linearGradient id="kidSun" x2="0" y2="1"><stop stop-color="#ffe798"/><stop offset="1" stop-color="#f4b962"/></linearGradient></defs>
  <circle cx="276" cy="78" r="53" fill="#fff4c9" opacity=".65"/><circle cx="276" cy="78" r="42" fill="url(#kidSun)"/>
- <path d="M35 75q4-15 23-14 29-45 62-3 23-5 32 17zM290 100q5-18 24-16 27-42 55-5 24-1 27 21z" fill="white" opacity=".87"/>
- <path d="M160 43q12 1 15 10 5-10 16-9M200 26q9 1 12 8 4-8 12-8" stroke="#54817a" stroke-linecap="round" stroke-width="3" fill="none"/>
+ <path class="kid-cloud" d="M35 75q4-15 23-14 29-45 62-3 23-5 32 17zM290 100q5-18 24-16 27-42 55-5 24-1 27 21z" fill="white" opacity=".87"/>
+ <path class="kid-birds" d="M160 43q12 1 15 10 5-10 16-9M200 26q9 1 12 8 4-8 12-8" stroke="#54817a" stroke-linecap="round" stroke-width="3" fill="none"/>
  <path d="M25 212Q205 20 405 173L405 222H25" fill="#93c5a6"/>
  <path d="M0 158Q82 85 210 162T409 150L409 222H0" fill="#66a880"/>
  <path d="M0 204Q120 155 243 186T410 178V222H0Z" fill="#b1d576"/>${blooms}</svg>`
@@ -110,7 +110,7 @@ function renderFamily(){
  const lang=familyLanguage();document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
  document.title=kidPractice.active()?t('Nūr Kids | Listen & recite','نور للأطفال | أستمع وأتلو'):t('Nūr Kids | My garden','نور للأطفال | حديقتي');document.body.classList.add('family');
  $('#app').innerHTML=`<main id="main" class="family-space" tabindex="-1"><header class="kid-header">
- <b>${gardenMark()}${t('Nūr Kids','نور للأطفال')}</b>
+ <b><span class="launch-image image-kids" aria-hidden="true"></span>${t('Nūr Kids','نور للأطفال')}</b>
  ${btn(t('العربية','English'),'kids-lang','btn ghost kid-language')}
  ${btn(navArt('today')+t('Back to Nūr Daily','العودة إلى نور اليومي'),'kids-exit','btn kid-daily-home')}
  </header>

@@ -1,1 +1,1 @@
-{"name": "Nūr Daily", "short_name": "Nūr Daily", "start_url": "./", "display": "standalone", "background_color": "#f4f5ef", "theme_color": "#123d35", "description": "A personal Quran and Islamic learning companion.", "icons": [{"src": "icon.svg", "type": "image/svg+xml", "sizes": "any"}]}
+{"name": "Nūr Daily", "short_name": "Nūr Daily", "start_url": "./", "display": "standalone", "background_color": "#f7f9f8", "theme_color": "#0e4844", "description": "A personal Quran and Islamic learning companion.", "icons": [{"src": "icon.svg", "type": "image/svg+xml", "sizes": "any"}]}

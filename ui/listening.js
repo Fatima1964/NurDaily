@@ -52,7 +52,7 @@ const listening=(()=>{
  }
  function paint(){
    const dock=$('#stream-dock');if(!dock)return;
-   dock.hidden=!track;document.body.classList.toggle('listening',!!track);dock.innerHTML=html();
+   dock.hidden=!track;if(!track)document.body.classList.remove('quran-playing');document.body.classList.toggle('listening',!!track);dock.innerHTML=html();
    if(!track)return;
    dock.setAttribute('aria-label',t('Quran audio','صوت التلاوة'));
    $('#stream-order').setAttribute('aria-label',familyActive()&&track.i&&!track.fallback?t('After this ayah','بعد هذه الآية'):t('After this surah','بعد هذه السورة'));
@@ -64,6 +64,7 @@ const listening=(()=>{
  function refresh(){
    if(!track||!$('#stream-clock'))return;
    const play=$('.pause-btn'),paused=audio.paused||mode==='error'||mode==='done';
+   document.body.classList.toggle('quran-playing',!paused&&mode==='playing');
    play.textContent=paused?'▶':'Ⅱ';play.title=paused?t('Play','تشغيل'):t('Pause','إيقاف مؤقت');play.setAttribute('aria-label',play.title);
    const seek=$('#stream-seek'),dur=audio.duration;
    $('#stream-clock').textContent=displayTime(audio.currentTime);

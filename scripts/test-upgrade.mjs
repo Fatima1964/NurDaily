@@ -23,6 +23,14 @@ run(`
    assert.equal(new Set(q.options.map(loc)).size,3)
   }}
   for(const s of stories)assert(loc(s.title)&&loc(s.prompt)&&loc(s.body));
+  const home=dashboard();
+  assert.equal(home.split('class="launch launch-').length-1,4);
+  for(const action of ['verse-jump','kids-open','quick-time','daily-reflection','replan','path-step']){
+   assert(home.includes('data-action="'+action+'"'),action)
+  }
+  assert(home.includes('data-ref="'+resumeRef()+'"'));
+  assert(home.includes(esc(currentVerse().arabic)));
+  assert.equal(new Set(lessons.map(l=>lessonEmblem(l.id))).size,12);
   for(const fn of [dashboard,planner,lessonCards,reader,hifz,journal,settings,sources,progress,listen]){
    const html=fn();assert(!html.includes('undefined')&&!html.includes('NaN'),fn.name)
   }
