@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.mp3 binary
+*.ttf binary
+*.webp binary
+# Keep the licensed text byte-for-byte intact on every platform.
+ui/assets/tanzil-uthmani.xml -text

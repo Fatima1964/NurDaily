@@ -1,0 +1,9 @@
+{
+  "name": "nur-daily",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "python3 scripts/build.py",
+    "test": "node scripts/test.mjs && node scripts/test-motion.mjs && node scripts/test-upgrade.mjs && node scripts/test-family.mjs && node scripts/test-narration.mjs"
+  }
+}
